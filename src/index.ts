@@ -11,6 +11,7 @@ import { chatRoutes } from './routes/chat.js';
 import { verificationRoutes, reportRoutes } from './routes/verification.js';
 import { adminRoutes } from './routes/admin.js';
 import { businessRoutes } from './routes/business.js';
+import { paytmRoutes } from './routes/paytm.js';
 
 const fastify = Fastify({
   logger: {
@@ -37,6 +38,7 @@ async function main() {
   await fastify.register(reportRoutes);
   await fastify.register(adminRoutes);
   await fastify.register(businessRoutes);
+  await fastify.register(paytmRoutes);
 
   try {
     await fastify.listen({ port: config.port, host: '0.0.0.0' });

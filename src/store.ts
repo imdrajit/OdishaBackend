@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { config } from './config.js';
+import { getDemoProducts } from './data/demoProducts.js';
 import {
   OdishaDatabaseSchema,
   ListingRecord,
@@ -49,12 +50,21 @@ export class OdishaStore {
   private getDefaultFeeSlabs(): ListingFeeSlabRecord[] {
     const now = new Date().toISOString();
     return [
-      { id: 'slab_1', name: 'Micro Budget Tier (₹0 - ₹100)', minPrice: 0, maxPrice: 100, fee: 5, isActive: true, description: 'Flat ₹5 listing fee for micro items & manuals up to ₹100', updatedAt: now },
-      { id: 'slab_2', name: 'Textbooks & Stationery (₹101 - ₹500)', minPrice: 101, maxPrice: 500, fee: 10, isActive: true, description: 'Flat ₹10 listing fee for textbooks & stationery kits', updatedAt: now },
-      { id: 'slab_3', name: 'Engineering & Lab Gear (₹501 - ₹1,000)', minPrice: 501, maxPrice: 1000, fee: 15, isActive: true, description: 'Flat ₹15 listing fee for drafters, calculators & lab gear', updatedAt: now },
-      { id: 'slab_4', name: 'Bicycles & Study Furniture (₹1,001 - ₹5,000)', minPrice: 1001, maxPrice: 5000, fee: 20, isActive: true, description: 'Flat ₹20 listing fee for bicycles, chairs & hostel furniture', updatedAt: now },
-      { id: 'slab_5', name: 'Electronics & Accessories (₹5,001 - ₹10,000)', minPrice: 5001, maxPrice: 10000, fee: 30, isActive: true, description: 'Flat ₹30 listing fee for monitors, tablets & audio gear', updatedAt: now },
-      { id: 'slab_6', name: 'Premium Laptops & Assets (₹10,001+)', minPrice: 10001, maxPrice: 9999999, fee: 50, isActive: true, description: 'Flat ₹50 listing fee for laptops & high-value assets', updatedAt: now }
+      { id: 'slab_1', name: '₹1 – ₹100', minPrice: 0, maxPrice: 100, fee: 4, isActive: true, description: '₹4 listing fee for items priced ₹1–₹100', updatedAt: now },
+      { id: 'slab_2', name: '₹101 – ₹300', minPrice: 101, maxPrice: 300, fee: 9, isActive: true, description: '₹9 listing fee for items priced ₹101–₹300', updatedAt: now },
+      { id: 'slab_3', name: '₹301 – ₹500', minPrice: 301, maxPrice: 500, fee: 14, isActive: true, description: '₹14 listing fee for items priced ₹301–₹500', updatedAt: now },
+      { id: 'slab_4', name: '₹501 – ₹1,000', minPrice: 501, maxPrice: 1000, fee: 19, isActive: true, description: '₹19 listing fee for items priced ₹501–₹1,000', updatedAt: now },
+      { id: 'slab_5', name: '₹1,001 – ₹2,000', minPrice: 1001, maxPrice: 2000, fee: 24, isActive: true, description: '₹24 listing fee for items priced ₹1,001–₹2,000', updatedAt: now },
+      { id: 'slab_6', name: '₹2,001 – ₹3,000', minPrice: 2001, maxPrice: 3000, fee: 29, isActive: true, description: '₹29 listing fee for items priced ₹2,001–₹3,000', updatedAt: now },
+      { id: 'slab_7', name: '₹3,001 – ₹5,000', minPrice: 3001, maxPrice: 5000, fee: 39, isActive: true, description: '₹39 listing fee for items priced ₹3,001–₹5,000', updatedAt: now },
+      { id: 'slab_8', name: '₹5,001 – ₹7,500', minPrice: 5001, maxPrice: 7500, fee: 49, isActive: true, description: '₹49 listing fee for items priced ₹5,001–₹7,500', updatedAt: now },
+      { id: 'slab_9', name: '₹7,501 – ₹10,000', minPrice: 7501, maxPrice: 10000, fee: 59, isActive: true, description: '₹59 listing fee for items priced ₹7,501–₹10,000', updatedAt: now },
+      { id: 'slab_10', name: '₹10,001 – ₹15,000', minPrice: 10001, maxPrice: 15000, fee: 69, isActive: true, description: '₹69 listing fee for items priced ₹10,001–₹15,000', updatedAt: now },
+      { id: 'slab_11', name: '₹15,001 – ₹20,000', minPrice: 15001, maxPrice: 20000, fee: 79, isActive: true, description: '₹79 listing fee for items priced ₹15,001–₹20,000', updatedAt: now },
+      { id: 'slab_12', name: '₹20,001 – ₹30,000', minPrice: 20001, maxPrice: 30000, fee: 99, isActive: true, description: '₹99 listing fee for items priced ₹20,001–₹30,000', updatedAt: now },
+      { id: 'slab_13', name: '₹30,001 – ₹50,000', minPrice: 30001, maxPrice: 50000, fee: 129, isActive: true, description: '₹129 listing fee for items priced ₹30,001–₹50,000', updatedAt: now },
+      { id: 'slab_14', name: '₹50,001 – ₹1,00,000', minPrice: 50001, maxPrice: 100000, fee: 199, isActive: true, description: '₹199 listing fee for items priced ₹50,001–₹1,00,000', updatedAt: now },
+      { id: 'slab_15', name: 'Above ₹1,00,000', minPrice: 100001, maxPrice: 99999999, fee: 299, isActive: true, description: '₹299 listing fee for items priced above ₹1,00,000', updatedAt: now }
     ];
   }
 
@@ -69,7 +79,11 @@ export class OdishaStore {
 
   private ensureBusinessDefaults() {
     let changed = false;
-    if (!Array.isArray(this.data.listingFeeSlabs) || this.data.listingFeeSlabs.length === 0) {
+    if (
+      !Array.isArray(this.data.listingFeeSlabs) ||
+      this.data.listingFeeSlabs.length === 0 ||
+      (this.data.listingFeeSlabs.length === 6 && this.data.listingFeeSlabs[0]?.fee === 5)
+    ) {
       this.data.listingFeeSlabs = this.getDefaultFeeSlabs();
       changed = true;
     }
@@ -123,6 +137,23 @@ export class OdishaStore {
     } else {
       this.data = this.getSeedData();
       this.save();
+    }
+    this.ensureDemoProducts();
+  }
+
+  private ensureDemoProducts() {
+    const now = new Date().toISOString();
+    const demoProducts = getDemoProducts(now);
+    let changed = false;
+    for (const prod of demoProducts) {
+      if (!this.data.listings.some(l => l.id === prod.id)) {
+        this.data.listings.push(prod);
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.save();
+      console.log(`[OdishaStore] Ensured ${demoProducts.length} demonstration products`);
     }
   }
 
@@ -576,6 +607,45 @@ export class OdishaStore {
       this.data.auditLogs = this.data.auditLogs.slice(0, 500);
     }
     this.save();
+  }
+
+  // --- First 3 Free Listings Entitlement ---
+  public getFreeListingStatus(userId: string) {
+    const storeAny = this.data as any;
+    if (!storeAny.freeListingUsage) {
+      storeAny.freeListingUsage = {};
+    }
+    const record = storeAny.freeListingUsage[userId] || { used: 0, paidCompleted: 0, history: [] };
+    const total = 3;
+    const used = Math.min(total, Number(record.used || 0));
+    const remaining = Math.max(0, total - used);
+    return {
+      freeListingsTotal: total,
+      freeListingsUsed: used,
+      freeListingsRemaining: remaining,
+      paidListingsCompleted: Number(record.paidCompleted || 0),
+      history: Array.isArray(record.history) ? record.history : []
+    };
+  }
+
+  public recordListingPublication(userId: string, listingId: string, isPaid: boolean) {
+    const storeAny = this.data as any;
+    if (!storeAny.freeListingUsage) {
+      storeAny.freeListingUsage = {};
+    }
+    if (!storeAny.freeListingUsage[userId]) {
+      storeAny.freeListingUsage[userId] = { used: 0, paidCompleted: 0, history: [] };
+    }
+    const rec = storeAny.freeListingUsage[userId];
+    if (isPaid) {
+      rec.paidCompleted = Number(rec.paidCompleted || 0) + 1;
+      rec.history.push({ listingId, type: 'PAID', timestamp: new Date().toISOString() });
+    } else if (Number(rec.used || 0) < 3) {
+      rec.used = Number(rec.used || 0) + 1;
+      rec.history.push({ listingId, type: 'FREE', timestamp: new Date().toISOString() });
+    }
+    this.save();
+    return this.getFreeListingStatus(userId);
   }
 
   // --- Business Model: Price-Range Listing Fee Slabs & Non-Refundable Sponsored Boosts ---

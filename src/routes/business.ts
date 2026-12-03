@@ -317,9 +317,52 @@ export async function businessRoutes(fastify: FastifyInstance) {
     }
   };
 
+  // Free listing entitlement status for current user
+  const getFreeListingsStatus = async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      const user = requireStudentOrAdmin(request);
+      const status = odishaStore.getFreeListingStatus(user.id);
+      return {
+        success: true,
+        data: status,
+        timestamp: new Date().toISOString()
+      };
+    } catch (err: any) {
+      return reply.status(err.statusCode || 500).send({
+        success: false,
+        message: err.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  };
+
+  // Calculate listing fee from selling price (never from MRP)
+  const calculateFee = async (request: FastifyRequest) => {
+    const query = (request.query as any) || {};
+    const price = Math.max(0, Number(query.price || 0));
+    const calc = odishaStore.calculateListingFee(price);
+    return {
+      success: true,
+      data: {
+        sellingPrice: price,
+        listingFee: calc.fee,
+        slabId: calc.slabId,
+        slabName: calc.slabName,
+        isRefundable: false
+      },
+      timestamp: new Date().toISOString()
+    };
+  };
+
   // Register routes (both /api/v1/* and /api/v1/odisha/*)
   fastify.get('/api/v1/business/config', getBusinessConfig);
   fastify.get('/api/v1/odisha/business/config', getBusinessConfig);
+
+  fastify.get('/api/v1/business/free-listings', getFreeListingsStatus);
+  fastify.get('/api/v1/odisha/business/free-listings', getFreeListingsStatus);
+
+  fastify.get('/api/v1/business/calculate-fee', calculateFee);
+  fastify.get('/api/v1/odisha/business/calculate-fee', calculateFee);
 
   fastify.post('/api/v1/listings/:id/boost', boostListing);
   fastify.post('/api/v1/odisha/listings/:id/boost', boostListing);

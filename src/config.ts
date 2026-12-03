@@ -36,6 +36,16 @@ export const config = {
   mongodbDatabase: process.env.MONGODB_DATABASE || 'stwapy_commerce',
   mongodbEnabled: process.env.MONGODB_ENABLED !== 'false',
 
+  // Paytm Payment Gateway (Staging by default, credentials from env only)
+  paytm: {
+    mid: process.env.PAYTM_MID || '',
+    mkey: process.env.PAYTM_MKEY || '',
+    website: process.env.PAYTM_WEBSITE || 'WEBSTAGING',
+    env: (process.env.PAYTM_ENV || 'staging').toLowerCase() === 'production' ? 'production' : 'staging',
+    callbackUrl: process.env.PAYTM_CALLBACK_URL || 'http://localhost:4001/api/v1/payments/paytm/callback',
+    frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000'
+  },
+
   // Database files
   dataFile: path.resolve(process.cwd(), 'data/odisha.db.json'),
   legacyDbFile: path.resolve(process.cwd(), 'odisha.db')
